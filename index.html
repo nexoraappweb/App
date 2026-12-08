@@ -225,9 +225,6 @@ a{color:inherit}
 .chip{flex:none;scroll-snap-align:center;display:flex;align-items:center;gap:7px;border-radius:999px;padding:9px 15px 9px 11px;font-weight:800;font-size:14.5px;cursor:pointer;color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);transition:transform .2s,background .25s,color .25s,box-shadow .25s}
 .chip[aria-pressed=true]{background:var(--lime);color:#142a06;border-color:var(--lime-hi);transform:scale(1.05);box-shadow:0 0 20px color-mix(in srgb,var(--lime) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.55)}
 .chip.add{background:transparent;border-style:dashed}
-.fan.sw .bz{animation:swp .55s cubic-bezier(.2,.9,.25,1.1) backwards}
-.fan.sw .b3{animation-delay:.07s}.fan.sw .b2{animation-delay:.14s}
-@keyframes swp{from{opacity:0;transform:translateY(18px) scale(.95)}}
 .s3b{--la:#2a5fd0;--lb:#0e2f78}
 .s3b .dash{height:44%;background:linear-gradient(180deg,transparent,rgba(12,30,110,.8) 55%,rgba(6,16,70,.94))}
 .rv-wrap{width:calc(100cqw + 32px);overflow:hidden;padding:8px 0}
@@ -249,11 +246,6 @@ a{color:inherit}
 .cl{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
 .cl li{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700}
 .cl button{border:0;background:rgba(255,255,255,.14);width:32px;height:32px;border-radius:50%;cursor:pointer}
-.fan .bz{transition:left .9s cubic-bezier(.3,.85,.2,1),top .9s cubic-bezier(.3,.85,.2,1),width .9s cubic-bezier(.3,.85,.2,1),filter .9s,opacity .9s}
-.fan .bz[data-p="0"]{left:0;top:17%;width:100%;z-index:3;filter:none}
-.fan .bz[data-p="1"]{left:14%;top:0;width:72%;z-index:1;filter:brightness(.72)}
-.fan .bz[data-p="2"]{left:8%;top:50%;width:84%;z-index:2;filter:brightness(.8)}
-.fan .bz[data-p="x"]{left:14%;top:32%;width:72%;z-index:0;opacity:0;filter:brightness(.6);pointer-events:none}
 .shot{position:relative}.shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot .cap{position:absolute;left:3cqh;bottom:3cqh;z-index:4;padding:1.6cqh 4cqh;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);font-size:9cqh;font-weight:800;line-height:1}
 .stk{animation:flt 5s ease-in-out infinite alternate}.stk.k2{animation-delay:-1.7s}.stk.k3{animation-delay:-3.2s}
@@ -269,6 +261,18 @@ a{color:inherit}
 .adm .pub{border:0;border-radius:999px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;background:var(--lime);color:#142a06}
 .adm .mini{font-size:13px;opacity:.8;margin:8px 0 0;line-height:1.4}.adm small{opacity:.7}.adm textarea{resize:vertical}
 .th{display:flex;align-items:center;gap:10px;min-width:0}.th img{width:64px;aspect-ratio:2.35;object-fit:cover;border-radius:8px;flex:none}.th b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<style id="v3">
+/* v3 : carrousel en profondeur (transform + opacity seulement), barre du bas, glissement des avis */
+#fan{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#fan:active{cursor:grabbing}
+#fan .bz{left:0;top:50%;width:100%;margin:0;transition:none;animation:none;filter:none;will-change:transform,opacity;backface-visibility:hidden;transform-origin:50% 50%}
+#fan .bz::after{content:"";position:absolute;inset:-1.2cqw;border-radius:5cqw;pointer-events:none;opacity:var(--f,0);box-shadow:0 0 0 .5cqw color-mix(in srgb,var(--lime) 75%,transparent),0 0 5cqw 1cqw color-mix(in srgb,var(--lime) 70%,transparent)}
+#fan .bz .dim{position:absolute;inset:0;border-radius:inherit;background:#050813;opacity:var(--d,0);z-index:6;pointer-events:none}
+#fan .bz .screen,#fan .bz img{pointer-events:none;-webkit-user-drag:none}
+.rv-wrap{touch-action:none;cursor:grab}
+.car.custom{filter:none}.car-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:2.4cqw}
+@media (prefers-reduced-motion:reduce){#fan .bz{will-change:auto}}
 </style>
 </head>
 <body>
@@ -367,7 +371,7 @@ a{color:inherit}
       <p class="sub" id="s2sub">Découvre les styles de la collection</p>
     </header>
     <nav class="cats" id="cats" aria-label="Catégories"></nav>
-    <div class="visual"><div class="fan" id="fan"></div></div>
+    <div class="visual"><div class="fan" id="fan" role="group" aria-roledescription="carrousel" aria-label="Réalisations" tabindex="0"></div></div>
     <footer class="foot">
       <button class="btn" data-next>Continuer</button>
       <p class="hint"><span data-icon="swap"></span>Change de style quand tu veux</p>
@@ -567,14 +571,83 @@ const CAR_SVG = `<svg class="car-svg" viewBox="0 0 400 300" aria-hidden="true">
     <rect x="172" y="202" width="56" height="52" rx="9" fill="#15171e" stroke="#2f3340"/><path d="M200 211L217 242H183Z" fill="none" stroke="#e0302c" stroke-width="4.2" stroke-linejoin="round"/><path d="M200 222v8" stroke="#e0302c" stroke-width="3" stroke-linecap="round"/>
   </g>
 </svg>`;
-function car(el, items, wall) { el.innerHTML = CAR_SVG + `<div class="screen" style="position:absolute;left:6%;top:4.667%;width:88%;height:56.667%;--wall:${wall}">${SIDE}<div class="wrap">${items.join('')}</div></div>`; }
+/* tableau de bord : photo fournie dans l'admin (DATA.car) ou dessin par défaut ; l'écran se cale par-dessus */
+function carBox(el) {
+  const c = DATA.car;
+  if (c && c.img) { el.classList.add('custom'); el.style.aspectRatio = c.r; el.style.width = `min(100cqw,calc(100cqh*${c.r}))`; return { bg: `<img class="car-bg" src="${esc(c.img)}" alt="">`, pos: `left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%` }; }
+  el.classList.remove('custom'); el.style.aspectRatio = ''; el.style.width = '';
+  return { bg: CAR_SVG, pos: 'left:6%;top:4.667%;width:88%;height:56.667%' };
+}
+function car(el, items, wall) { const b = carBox(el); el.innerHTML = b.bg + `<div class="screen" style="position:absolute;${b.pos};--wall:${wall}">${SIDE}<div class="wrap">${items.join('')}</div></div>`; }
 
-let fanCur = 0, fanT = null;
+/* ---------- carrousel en profondeur ---------- */
+const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* o = distance à l'écran central ; [o, y%, échelle, assombrissement, opacité] */
+const FK = [[-3,-84,.66,.7,0],[-2,-68,.76,.6,.5],[-1,-47,.88,.4,1],[0,0,1,0,1],[1,47,.88,.4,1],[2,68,.76,.6,.5],[3,84,.66,.7,0]];
+let fanPos0 = 0, fanTarget = 0, fanRaf = 0, fanT = null, fanDrag = null;
+function fanK(o) {
+  o = Math.max(-3, Math.min(3, o));
+  const i = Math.min(5, Math.floor(o) + 3), a = FK[i], b = FK[i + 1], t = o + 3 - i;
+  return a.map((v, k) => v + (b[k] - v) * t);
+}
+function fanDraw(p) {
+  const els = $$('#fan .bz'), N = els.length;
+  els.forEach((e, i) => {
+    let o = ((i - p) % N + N) % N; if (o > N / 2) o -= N;
+    const [, y, s, d, op0] = fanK(o);
+    let op = op0; if (N > 2 && N < 6) op *= Math.min(1, Math.max(0, (N / 2 - Math.abs(o)) * 2));
+    e.style.transform = `translate3d(0,${(-50 + y).toFixed(2)}%,0) scale(${s.toFixed(4)})`;
+    e.style.opacity = op.toFixed(3);
+    e.style.zIndex = Math.round(100 - Math.abs(o) * 20);
+    e.style.setProperty('--d', d.toFixed(3));
+    e.style.setProperty('--f', Math.max(0, 1 - Math.abs(o)).toFixed(3));
+    e.setAttribute('aria-hidden', Math.abs(o) > .5 ? 'true' : 'false');
+  });
+}
+function fanTo(t, dur = 950) {
+  cancelAnimationFrame(fanRaf); fanTarget = t;
+  const a = fanPos0, n = $$('#fan .bz').length;
+  if (n < 2 || RM() || dur === 0 || a === t) { fanPos0 = t; fanDraw(t); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const x = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - x, 3.4);
+    fanPos0 = a + (t - a) * e; fanDraw(fanPos0);
+    if (x < 1) fanRaf = requestAnimationFrame(step);
+  };
+  fanRaf = requestAnimationFrame(step);
+}
+const fanStep = d => fanTo(Math.round(fanTarget) + d);
+function fanPlay(on) { clearInterval(fanT); if (on && $$('#fan .bz').length > 1 && !RM()) fanT = setInterval(() => fanStep(1), 3000); }
+(() => {
+  const f = $('#fan'), STEP = () => Math.max(90, f.clientWidth * .3);
+  f.addEventListener('pointerdown', e => {
+    if ($$('#fan .bz').length < 2) return;
+    cancelAnimationFrame(fanRaf); clearInterval(fanT);
+    fanDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: fanPos0, ax: null, last: [{ t: performance.now(), p: fanPos0 }] };
+  });
+  f.addEventListener('pointermove', e => {
+    const g = fanDrag; if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (g.ax == null) { if (Math.hypot(dx, dy) < 8) return; g.ax = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x'; try { f.setPointerCapture(g.id); } catch (_) {} }
+    const p = g.p - (g.ax === 'y' ? dy : dx) / STEP();
+    fanPos0 = p; fanDraw(p);
+    g.last.push({ t: performance.now(), p }); if (g.last.length > 6) g.last.shift();
+  });
+  const end = e => {
+    const g = fanDrag; if (!g || e.pointerId !== g.id) return; fanDrag = null;
+    if (g.ax == null) { if (e.type === 'pointerup') fanStep(1); }
+    else {
+      const a = g.last[0], b = g.last[g.last.length - 1], v = (b.t - a.t) > 0 ? (b.p - a.p) / (b.t - a.t) : 0;
+      const base = Math.round(fanPos0), t = Math.round(fanPos0 + Math.max(-1.2, Math.min(1.2, v * 220)));
+      fanTo(Math.max(base - 2, Math.min(base + 2, t)), 750);
+    }
+    if (steps[cur] && steps[cur].classList.contains('s2')) fanPlay(true);
+  };
+  f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end);
+  f.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); fanStep(e.key === 'ArrowDown' ? 1 : -1); fanPlay(true); } });
+})();
 function shot(it) { return `<div class="screen shot"><img src="${esc(it.img)}" alt="${esc(it.name)}"><span class="cap">${esc(it.name)}</span></div>`; }
-function carShot(el, it) { el.innerHTML = CAR_SVG + `<div class="screen shot" style="position:absolute;left:6%;top:4.667%;width:88%;height:56.667%"><img src="${esc(it.img)}" alt=""></div>`; }
-function fanPos() { const els = $$('#fan .bz'), N = els.length; els.forEach((e, i) => { const p = (i - fanCur + N) % N; e.dataset.p = p === 0 ? 0 : p === 1 ? 2 : (p === N - 1 && N > 2) ? 1 : 'x'; }); }
-function fanPlay(on) { clearInterval(fanT); if (on && $$('#fan .bz').length > 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches) fanT = setInterval(() => { fanCur++; fanPos(); }, 2600); }
-$('#fan').addEventListener('click', () => { fanCur++; fanPos(); if (steps[cur] && steps[cur].classList.contains('s2')) fanPlay(true); });
+function carShot(el, it) { const b = carBox(el); el.innerHTML = b.bg + `<div class="screen shot" style="position:absolute;${b.pos}"><img src="${esc(it.img)}" alt=""></div>`; }
 function render() {
   const P = PAL[CAT.pal] || PAL.nuit, x = !!CAT.xmas, [a, b, c] = P.t, cnt = CAT.date ? wCount : wClock, S = stage.style, s1 = $('.s1');
   S.setProperty('--lime', CAT.acc); S.setProperty('--deep', P.deep); S.setProperty('--hue', P.hue); S.setProperty('--sat', P.sat);
@@ -593,11 +666,10 @@ function render() {
     () => screen([cnt(b), wWeather(a)], P.w[3]),
     () => screen([wCalendar(c), wClock(b)], P.w[0])
   ];
-  $('#fan').innerHTML = (its.length ? its.map(it => () => shot(it)) : gen).map(f => `<div class="bz" data-p="x">${f()}</div>`).join('');
-  fanCur = 0; fanPos();
+  $('#fan').innerHTML = (its.length ? its.map(it => () => shot(it)) : gen).map(f => `<div class="bz"><i class="dim"></i>${f()}</div>`).join('');
+  fanPos0 = fanTarget = -1.1; fanDraw(fanPos0); fanTo(0, 1100);
   $('#trio').innerHTML = `<div class="stk k1">${wWeather('ivory')}</div><div class="stk k2">${CAT.date ? wCount('ivory') : wClock('night')}</div><div class="stk k3">${wCalendar('ivory')}</div>`;
   $$('.stk .cnt .n').forEach(n => { n.style.color = '#d6212f'; n.style.textShadow = 'none'; });
-  const f = $('#fan'); f.classList.remove('sw'); void f.offsetWidth; f.classList.add('sw');
   tick(); fitTitles();
 }
 function chips() {
@@ -653,7 +725,7 @@ function shrink(file, max = 800) {
     im.onerror = ko; im.src = u;
   });
 }
-const TABS = { rea: 'Réalisations', cat: 'Catégories', avi: 'Avis', reg: 'Réglages' };
+const TABS = { rea: 'Réalisations', cat: 'Catégories', car: 'Tableau de bord', avi: 'Avis', reg: 'Réglages' };
 const TAB = {
   rea() {
     admCat = Math.min(admCat, CATS.length - 1);
@@ -687,6 +759,30 @@ const TAB = {
       CATS.push({ id: 'c' + Date.now(), name: n, icon: $('#cI').value.trim() || '✨', acc: $('#cA').value, pal: $('#cP').value, date: d ? [+d.slice(5, 7) - 1, +d.slice(8, 10)] : null, items: [] });
       CAT = CATS[CATS.length - 1]; admCat = CATS.length - 1; persist(); refresh(); TAB.cat();
     };
+  },
+  car() {
+    const c = DATA.car;
+    admBody.innerHTML = `<p class="mini">Ajoute une photo de tableau de bord (intérieur de voiture). L'écran de tes réalisations s'affiche par-dessus : cale-le sur l'écran de la photo avec les curseurs.</p>
+      <label>Photo du tableau de bord<input id="kF" type="file" accept="image/*"></label>
+      ${c ? `<div id="kP" class="car" style="position:relative;margin-top:14px"></div>
+      <label>Écran : position horizontale<input id="kX" type="range" min="0" max="95" step=".5" value="${c.x}"></label>
+      <label>Écran : position verticale<input id="kY" type="range" min="0" max="95" step=".5" value="${c.y}"></label>
+      <label>Écran : largeur<input id="kW" type="range" min="10" max="100" step=".5" value="${c.w}"></label>
+      <label>Écran : hauteur<input id="kH" type="range" min="5" max="100" step=".5" value="${c.h}"></label>
+      <div class="row"><button type="button" class="g" id="kD">Retirer la photo (retour au dessin par défaut)</button></div>` : '<p class="mini">Aucune photo : le tableau de bord dessiné par défaut est utilisé.</p>'}`;
+    const draw = () => { const k = $('#kP'); if (!k) return; const its = CAT.items || []; its.length ? carShot(k, its[0]) : car(k, [wClock('night'), wCalendar('cream')], (PAL[CAT.pal] || PAL.nuit).w[2]); k.style.width = '100%'; };
+    draw();
+    $('#kF').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const img = await shrink(f, 1400), r = await new Promise(ok => { const i = new Image(); i.onload = () => ok(+(i.width / i.height).toFixed(4)); i.src = img; });
+        DATA.car = { img, r, x: 10, y: 12, w: 80, h: 34 }; persist(); refresh(); TAB.car();
+      } catch (_) { alert("Image illisible : essaie un autre fichier."); }
+    };
+    if (c) {
+      [['kX', 'x'], ['kY', 'y'], ['kW', 'w'], ['kH', 'h']].forEach(([id, k]) => { const el = $('#' + id); el.oninput = () => { c[k] = +el.value; draw(); }; el.onchange = () => { persist(); refresh(); }; });
+      $('#kD').onclick = () => { DATA.car = null; persist(); refresh(); TAB.car(); };
+    }
   },
   avi() {
     const R = DATA.rating || {};
@@ -754,6 +850,24 @@ if (rvEl) {
 }
 const cards = $$('.rv-c'); let ri = 0, rt = null;
 function rvSet(i) { ri = (i + cards.length) % cards.length; rvEl.style.setProperty('--i', ri); cards.forEach((c, k) => c.classList.toggle('on', k === ri)); }
+(() => {
+  const w = $('.rv-wrap'); if (!w || !rvEl) return; let g = null;
+  const W = () => (parseFloat(getComputedStyle(rvEl).getPropertyValue('--w')) || w.clientWidth * .78) + 12;
+  w.addEventListener('pointerdown', e => { clearInterval(rt); g = { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0, on: false }; });
+  w.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x;
+    if (!g.on) { if (Math.abs(dx) < 8) return; g.on = true; try { w.setPointerCapture(g.id); } catch (_) {} rvEl.style.transition = 'none'; }
+    g.d = dx; rvEl.style.transform = `translateX(${-ri * W() + dx}px)`;
+  });
+  const end = e => {
+    if (!g || e.pointerId !== g.id) return; const d = g.d, on = g.on; g = null;
+    rvEl.style.transition = ''; rvEl.style.transform = '';
+    if (on) rvSet(ri + (d < -W() * .18 ? 1 : d > W() * .18 ? -1 : 0));
+    if (steps[cur] && steps[cur].classList.contains('s3b')) rvPlay(true);
+  };
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+})();
 function rvPlay(on) { clearInterval(rt); if (on && cards.length > 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches) rt = setInterval(() => rvSet(ri + 1), 3600); }
 $('#prog').innerHTML = steps.map(() => '<i></i>').join('');
 
@@ -770,7 +884,7 @@ function fromHash() { const m = /etape-(\d)/.exec(location.hash); return m ? +m[
 window.addEventListener('hashchange', () => { if (!overlayOpen()) go(fromHash(), false); });
 $$('[data-next]').forEach(b => b.addEventListener('click', () => go(cur + 1)));
 let sx = null;
-stage.addEventListener('touchstart', e => { sx = e.target.closest('.cats,.sheet,.adm') ? null : e.touches[0].clientX; }, { passive: true });
+stage.addEventListener('touchstart', e => { sx = e.target.closest('.cats,.sheet,.adm,.fan,.rv-wrap') ? null : e.touches[0].clientX; }, { passive: true });
 stage.addEventListener('touchend', e => {
   if (sx == null || overlayOpen()) return;
   const dx = e.changedTouches[0].clientX - sx; sx = null;
@@ -829,4 +943,3 @@ $('#buy').addEventListener('click', () => {
 
 </body>
 </html>
-
