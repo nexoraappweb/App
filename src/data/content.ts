@@ -1,0 +1,42 @@
+import { products, type Product } from './products'
+export type Content = { texts: Record<string, string>; images: Record<string, string>; products: Product[] }
+export const slots = ['Hero','Ventes','Consoles','Accessoires','Bundles','Offres','Pourquoi','Engagements','Avis','FAQ','Newsletter']
+const demoStock: Record<string, number> = { 'ps5-pro': 3, 'bundle-duo': 4 } // Stocks de démonstration : à remplacer par les vrais.
+export const defaults: Content = {
+ images: {},
+ products: products.map(p => ({ ...p, stock: demoStock[p.id] ?? 8, images: [], best: ['ps5-slim','ps5-pro','dualsense','bundle-duo'].includes(p.id) })),
+ texts: {
+  'Menu liste': 'Boutique\nConsoles\nAccessoires\nPromotions\nRecherche\nCompte',
+  'Hero titre': 'La nuit s’allume.',
+  'Hero texte': 'Consoles PlayStation 5, bundles et accessoires, mis en lumière.',
+  'Hero bouton': 'Explorer la boutique',
+  'Ventes titre': 'Nos meilleures ventes',
+  'Consoles titre': 'Découvrez nos consoles',
+  'Accessoires titre': 'Les accessoires gaming',
+  'Bundles titre': 'Nos bundles',
+  'Offres titre': 'Les offres du moment',
+  'Pourquoi titre': 'Pourquoi choisir NYVRA ?',
+  'Pourquoi liste': 'Des modèles faciles à comparer\nDes fiches produits détaillées\nUn parcours d’achat limpide',
+  'Engagements titre': 'Nos engagements',
+  'Engagements liste': 'Des prix clairs\nDes informations transparentes\nLa garantie légale de conformité',
+  'Avis titre': 'Avis clients',
+  'Avis liste': '« Interface limpide. » Avis fictif\n« Panier très rapide. » Avis fictif\n« Bundles bien pensés. » Avis fictif',
+  'FAQ titre': 'Questions fréquentes',
+  'FAQ liste': 'Est-ce une vraie boutique ? | Pas encore, c’est une démonstration.\nQuel code promo essayer ? | NYVRA10 dans le panier.',
+  'Newsletter titre': 'Reste dans la lumière',
+  'Newsletter bouton': 'S’inscrire',
+  'Boutique titre': 'La boutique',
+  'Fiche description': 'Produit présenté à titre de démonstration.',
+  'Fiche à compléter': 'À compléter avec la fiche du fournisseur.',
+  'Fiche garantie': 'Garantie légale de conformité de 2 ans pour un produit neuf.',
+  'Panier vide': 'Ton panier est vide.',
+  'Panier paiement': 'Paiement simulé : aucune carte n’est demandée.',
+  'Panier confirmation': 'Commande simulée',
+  'Offre texte': '−10 % sur ton panier avec le code NYVRA10',
+  'Offre fin': '2026-12-31 23:59',
+  'Stock seuil': '5',
+  'Réassurance liste': 'Garantie légale de conformité de 2 ans\nRetour possible sous 14 jours\nPrix TTC clairs, sans frais cachés\nPaiement simulé : aucune carte demandée',
+  'Panier offre terminée': 'Cette offre est terminée : le code NYVRA10 n’est plus valable.',
+  'Pied de page': 'NYVRA. Démonstration : produits, prix, stocks et avis fictifs. Boutique indépendante, non affiliée à Sony.',
+ },
+}
